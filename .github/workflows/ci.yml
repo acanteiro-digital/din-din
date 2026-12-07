@@ -1,0 +1,52 @@
+name: CI e publicação
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Botão "Run workflow" na aba Actions: publica o main de novo, sem precisar de commit.
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      # Só avisa (não bloqueia): alerta de segurança alto nas bibliotecas que vão para o site.
+      - run: npm audit --omit=dev --audit-level=high || echo "::warning::Alerta de segurança nas bibliotecas do site. Rode npm audit --omit=dev para ver."
+      - run: npm test
+      - run: npm run build
+
+  # Só roda no main (depois do Merge) e só se o build e os testes passaram.
+  publicar:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency: publicar
+    env:
+      # A chave da conta de serviço fica nos "secrets" do GitHub, nunca no código.
+      TEM_CHAVE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - if: env.TEM_CHAVE != 'true'
+        run: echo "::warning::Falta o secret FIREBASE_SERVICE_ACCOUNT (veja o README, seção Publicação automática). Nada foi publicado."
+      - if: env.TEM_CHAVE == 'true'
+        uses: actions/checkout@v4
+      - if: env.TEM_CHAVE == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: env.TEM_CHAVE == 'true'
+        run: npm ci && npm run build
+      - if: env.TEM_CHAVE == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - if: env.TEM_CHAVE == 'true'
+        run: npx firebase deploy --only hosting,firestore:rules --project dindin-c1c27 --non-interactive

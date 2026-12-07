@@ -1,0 +1,60 @@
+rules_version = '2';
+
+// Regras de segurança do DinDin.
+// Ideia central: só entra quem tem o e-mail na coleção "acessos".
+// O id de cada documento é o e-mail Google da pessoa, em minúsculas.
+//   papel: 'admin' (libera e remove e-mails) ou 'membro' (só usa o app)
+//   dono: true só no documento do dono, criado à mão no console. Ninguém remove o dono.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function meuEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function caminhoAcesso(email) {
+      return /databases/$(database)/documents/acessos/$(email);
+    }
+
+    function liberado() {
+      return logado() && exists(caminhoAcesso(meuEmail()));
+    }
+
+    function admin() {
+      return liberado() && get(caminhoAcesso(meuEmail())).data.papel == 'admin';
+    }
+
+    function acessoValido(email) {
+      let d = request.resource.data;
+      return email == email.lower()
+        && d.keys().hasOnly(['papel', 'nome', 'liberadoPor', 'liberadoEm'])
+        && d.papel in ['admin', 'membro']
+        && d.liberadoPor == meuEmail();
+    }
+
+    match /acessos/{email} {
+      // Cada um lê o próprio acesso; administradores leem a lista toda.
+      allow get: if logado() && (email == meuEmail() || admin());
+      allow list: if admin();
+
+      // Administrador libera um e-mail novo (nunca cria outro dono).
+      allow create: if admin() && acessoValido(email);
+
+      // Administrador troca o papel; o dono não pode ser alterado.
+      allow update: if admin()
+        && resource.data.get('dono', false) != true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['papel', 'liberadoPor', 'liberadoEm'])
+        && request.resource.data.papel in ['admin', 'membro']
+        && request.resource.data.liberadoPor == meuEmail();
+
+      // Administrador remove o acesso de alguém (não o do dono nem o próprio).
+      allow delete: if admin()
+        && resource.data.get('dono', false) != true
+        && email != meuEmail();
+    }
+  }
+}
