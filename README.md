@@ -87,7 +87,7 @@ npm run emuladores   # Auth e Firestore locais (precisa de Java); use VITE_USAR_
 1. [x] Base: Vite + React + TS, CI e Hosting, login Google, controle de acesso por e-mail (tela Pessoas), layout de computador e de celular
 2. [x] Lançamentos: despesa e receita com valor, categoria, forma de pagamento, descrição, data e quem lançou; totais do mês e lista com excluir no Início
 3. [x] Início do mês: "para onde foi" por categoria, pagamento e pessoa; corrigir um lançamento
-4. [ ] Orçamento por categoria
+4. [x] Orçamento por categoria (limites do mês; valem para os meses seguintes até mudar)
 5. [x] Fixos e parcelas do cartão (cadastro por administradores; lançar o que falta no mês)
 6. [ ] Instalar no celular (PWA) e offline
 7. [ ] Ler foto da nota
@@ -100,5 +100,6 @@ lancamentos/{id}    tipo ('despesa' | 'receita'), centavos (inteiro), categoria,
                     data ('2026-12-07'), mes ('2026-12'), criadoPor (uid), criadoPorNome, criadoEm,
                     origem? ('fixo:{id}' | 'parcela:{id}', quando lançado pela tela Fixos)
 fixos/{id}          nome, centavos, dia, categoria, pagamento
+orcamentos/{mes}    mes, limites { categoria: centavos }
 parcelas/{id}       nome, centavos (de cada parcela), total, primeiroMes ('2026-06'), dia, categoria, pagamento
 ```

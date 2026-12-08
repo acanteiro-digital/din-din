@@ -118,5 +118,17 @@ service cloud.firestore {
         && request.resource.data.primeiroMes is string && request.resource.data.primeiroMes.matches('^[0-9]{4}-[0-9]{2}$');
       allow delete: if admin();
     }
+
+    // Orçamento do mês ("2026-12"): limite por categoria. Todos veem; só administradores mudam.
+    match /orcamentos/{mes} {
+      allow read: if liberado();
+      allow create, update: if admin()
+        && mes.matches('^[0-9]{4}-[0-9]{2}$')
+        && request.resource.data.keys().hasOnly(['mes', 'limites'])
+        && request.resource.data.mes == mes
+        && request.resource.data.limites is map
+        && request.resource.data.limites.size() <= 40;
+      allow delete: if admin();
+    }
   }
 }
