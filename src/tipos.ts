@@ -13,3 +13,24 @@ export type Acesso = {
   liberadoPor?: string
   liberadoEm?: Timestamp
 }
+
+export type TipoLancamento = 'despesa' | 'receita'
+
+/** Documento lancamentos/{id}. Valor sempre em centavos. */
+export type Lancamento = {
+  id: string
+  tipo: TipoLancamento
+  centavos: number
+  categoria: string
+  pagamento: string
+  descricao: string
+  /** "2026-12-07" */
+  data: string
+  /** "2026-12": facilita buscar o mês sem índice extra. */
+  mes: string
+  criadoPor: string
+  criadoPorNome: string
+  criadoEm?: Timestamp
+}
+
+export type NovoLancamento = Pick<Lancamento, 'tipo' | 'centavos' | 'categoria' | 'pagamento' | 'descricao' | 'data'>

@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/contexto'
 import { useAcesso } from '../dados/contexto'
 import { Icone, type NomeIcone } from './Icone'
@@ -18,6 +18,8 @@ const ABAS: { para: string; rotulo: string; icone: NomeIcone }[] = [
 export function Layout() {
   const { usuario, sair } = useAuth()
   const { acesso } = useAcesso()
+  // No celular o botão flutuante só aparece no Início (como no protótipo), para não cobrir botões de outras telas.
+  const noInicio = useLocation().pathname === '/'
   const nome = usuario?.displayName?.split(' ')[0] ?? usuario?.email ?? ''
 
   return (
@@ -59,9 +61,11 @@ export function Layout() {
         <Outlet />
       </main>
 
-      <Link to="/novo" className="fab">
-        + Lançar
-      </Link>
+      {noInicio && (
+        <Link to="/novo" className="fab">
+          + Lançar
+        </Link>
+      )}
     </div>
   )
 }

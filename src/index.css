@@ -617,3 +617,227 @@ a {
   border-color: var(--out) !important;
   color: var(--bg);
 }
+
+/* ---------- Novo lançamento ---------- */
+.folha {
+  background: var(--surface);
+  min-height: 100dvh;
+}
+@media (min-width: 900px) {
+  /* No computador o formulário fica como uma folha centralizada. */
+  .pagina.folha {
+    max-width: 640px;
+    margin: 32px auto;
+    min-height: 0;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+  }
+}
+.segmento {
+  display: inline-flex;
+  padding: 2px;
+  background: var(--track);
+  border-radius: 12px;
+}
+.segmento button {
+  height: 40px;
+  padding: 0 18px;
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.segmento button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}
+.fechar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--muted);
+}
+.valor {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 6px;
+}
+.valor:focus-within {
+  border-color: var(--accent);
+}
+.valor span {
+  font-family: var(--f-display);
+  font-size: 22px;
+  color: var(--muted);
+}
+.valor input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: 0;
+  padding: 0;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 38px;
+  letter-spacing: -0.02em;
+}
+.escolhas-grupo {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.escolhas-grupo legend {
+  padding: 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  position: relative;
+  display: inline-flex;
+}
+.chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--surface);
+  font-size: 14px;
+}
+.chip input:checked + span {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  font-weight: 600;
+}
+.chip input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Início: medidor e lista ---------- */
+.medidor {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--track);
+  margin-top: 14px;
+  overflow: hidden;
+}
+.medidor span {
+  display: block;
+  height: 100%;
+  background: var(--out);
+  border-radius: 99px;
+}
+.cabecalho-secao {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.dia {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 12px 0 2px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-weight: 600;
+}
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.linha-titulo {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.linha-sub {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.linha-valor {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.botao-icone.excluir {
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+}
+.botao-icone.excluir:hover {
+  color: var(--out);
+}
+.confirmar button {
+  height: 40px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.botao-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+}
+.aviso {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  width: max-content;
+  max-width: calc(100% - 32px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 500;
+}
