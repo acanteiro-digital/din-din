@@ -31,6 +31,34 @@ export type Lancamento = {
   criadoPor: string
   criadoPorNome: string
   criadoEm?: Timestamp
+  /** De onde veio, quando foi lançado pela tela Fixos: "fixo:{id}" ou "parcela:{id}". */
+  origem?: string
 }
 
-export type NovoLancamento = Pick<Lancamento, 'tipo' | 'centavos' | 'categoria' | 'pagamento' | 'descricao' | 'data'>
+export type NovoLancamento = Pick<Lancamento, 'tipo' | 'centavos' | 'categoria' | 'pagamento' | 'descricao' | 'data' | 'origem'>
+
+/** Documento fixos/{id}: conta que se repete todo mês (condomínio, luz, assinaturas…). */
+export type Fixo = {
+  id: string
+  nome: string
+  centavos: number
+  /** Dia do mês em que costuma vencer (1 a 31). */
+  dia: number
+  categoria: string
+  pagamento: string
+}
+
+/** Documento parcelas/{id}: compra ou acordo parcelado. */
+export type Parcela = {
+  id: string
+  nome: string
+  /** Valor de cada parcela. */
+  centavos: number
+  /** Quantas parcelas no total. */
+  total: number
+  /** Mês da parcela 1, "2026-06". */
+  primeiroMes: string
+  dia: number
+  categoria: string
+  pagamento: string
+}
