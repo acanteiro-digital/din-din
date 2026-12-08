@@ -62,3 +62,9 @@ export type Parcela = {
   categoria: string
   pagamento: string
 }
+
+/** Documento orcamentos/{mes}: limite de gasto por categoria, em centavos. */
+export type Orcamento = {
+  mes: string
+  limites: Record<string, number>
+}
