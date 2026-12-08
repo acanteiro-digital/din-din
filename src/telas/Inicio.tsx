@@ -4,6 +4,7 @@ import { useAuth } from '../auth/contexto'
 import { TopoCelular } from '../componentes/Topo'
 import { useAcesso } from '../dados/contexto'
 import { escutarMes, excluirLancamento } from '../dados/lancamentos'
+import { agruparDespesas, porcentagem } from '../lib/agrupar'
 import { rotuloDia } from '../lib/datas'
 import { formatarDinheiro } from '../lib/dinheiro'
 import { chaveMes, mudarMes, nomeMes, rotuloMes } from '../lib/mes'
@@ -56,33 +57,36 @@ export function Inicio() {
       </div>
 
       <div className="grade">
-        <section className="cartao">
-          <p className="sobretitulo">Gastos em {nomeMes(mes)}</p>
-          <p className="grande num">{formatarDinheiro(gastos)}</p>
-          {pct === null ? (
-            <p className="dica">Lance as receitas do mês para ver quanto já saiu.</p>
-          ) : (
-            <>
-              <div className="medidor" role="img" aria-label={`${pct}% do que entrou já saiu`}>
-                <span style={{ width: `${Math.min(100, pct)}%` }} />
+        <div className="coluna">
+          <section className="cartao">
+            <p className="sobretitulo">Gastos em {nomeMes(mes)}</p>
+            <p className="grande num">{formatarDinheiro(gastos)}</p>
+            {pct === null ? (
+              <p className="dica">Lance as receitas do mês para ver quanto já saiu.</p>
+            ) : (
+              <>
+                <div className="medidor" role="img" aria-label={`${pct}% do que entrou já saiu`}>
+                  <span style={{ width: `${Math.min(100, pct)}%` }} />
+                </div>
+                <p className="dica">{pct > 100 ? `Saiu mais do que entrou (${pct}%)` : `${pct}% do que entrou já saiu`}</p>
+              </>
+            )}
+            <dl className="kv">
+              <div>
+                <dt>Entrou</dt>
+                <dd className="entra num">{formatarDinheiro(entrou)}</dd>
               </div>
-              <p className="dica">{pct > 100 ? `Saiu mais do que entrou (${pct}%)` : `${pct}% do que entrou já saiu`}</p>
-            </>
-          )}
-          <dl className="kv">
-            <div>
-              <dt>Entrou</dt>
-              <dd className="entra num">{formatarDinheiro(entrou)}</dd>
-            </div>
-            <div>
-              <dt>Saldo</dt>
-              <dd className={`num ${saldo < 0 ? 'sai' : 'entra'}`}>
-                {saldo < 0 ? '−' : ''}
-                {formatarDinheiro(Math.abs(saldo))}
-              </dd>
-            </div>
-          </dl>
-        </section>
+              <div>
+                <dt>Saldo</dt>
+                <dd className={`num ${saldo < 0 ? 'sai' : 'entra'}`}>
+                  {saldo < 0 ? '−' : ''}
+                  {formatarDinheiro(Math.abs(saldo))}
+                </dd>
+              </div>
+            </dl>
+          </section>
+          {gastos > 0 && <ParaOndeFoi lista={lista} total={gastos} />}
+        </div>
 
         {carregando ? (
           <section className="cartao" aria-busy="true">
@@ -113,6 +117,57 @@ export function Inicio() {
   )
 }
 
+type Agrupamento = 'categoria' | 'pagamento' | 'pessoa'
+const ABAS_GRUPO: { valor: Agrupamento; rotulo: string; chave: (l: Lancamento) => string }[] = [
+  { valor: 'categoria', rotulo: 'Categoria', chave: (l) => l.categoria },
+  { valor: 'pagamento', rotulo: 'Pagamento', chave: (l) => l.pagamento },
+  { valor: 'pessoa', rotulo: 'Pessoa', chave: (l) => l.criadoPorNome },
+]
+const MAX_CATEGORIAS = 5
+
+/** Cartão "Para onde foi": despesas do mês somadas por categoria, pagamento ou pessoa. */
+function ParaOndeFoi({ lista, total }: { lista: Lancamento[]; total: number }) {
+  const [aba, setAba] = useState<Agrupamento>('categoria')
+  const atual = ABAS_GRUPO.find((a) => a.valor === aba) ?? ABAS_GRUPO[0]
+  const grupos = agruparDespesas(lista, atual.chave)
+  // Em categoria mostra as 5 maiores e cita as outras embaixo; nas outras abas mostra tudo.
+  const visiveis = aba === 'categoria' ? grupos.slice(0, MAX_CATEGORIAS) : grupos
+  const resto = aba === 'categoria' ? grupos.slice(MAX_CATEGORIAS) : []
+  const maior = grupos[0]?.centavos ?? 1
+
+  return (
+    <section className="cartao pilha">
+      <h2>Para onde foi</h2>
+      <div className="abas" role="group" aria-label="Agrupar por">
+        {ABAS_GRUPO.map((a) => (
+          <button key={a.valor} type="button" aria-pressed={aba === a.valor} onClick={() => setAba(a.valor)}>
+            {a.rotulo}
+          </button>
+        ))}
+      </div>
+      <div>
+        {visiveis.map((g, i) => (
+          <div key={g.nome} className="barra-grupo">
+            <div className="barra-grupo-linha">
+              <span className="cresce barra-grupo-nome">{g.nome}</span>
+              <span className="barra-grupo-pct num">{porcentagem(g.centavos, total)}%</span>
+              <span className="barra-grupo-valor num">{formatarDinheiro(g.centavos)}</span>
+            </div>
+            <div className="trilho">
+              <span className={i === 0 && aba !== 'pessoa' ? 'quente' : ''} style={{ width: `${Math.max(2, Math.round((g.centavos / maior) * 100))}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+      {resto.length > 0 && (
+        <p className="dica" style={{ margin: 0 }}>
+          Mais {resto.length} {resto.length === 1 ? 'categoria' : 'categorias'}: {resto.map((g) => g.nome).join(', ')}
+        </p>
+      )}
+    </section>
+  )
+}
+
 function ListaLancamentos({ lista }: { lista: Lancamento[] }) {
   const { usuario } = useAuth()
   const { acesso } = useAcesso()
@@ -120,7 +175,7 @@ function ListaLancamentos({ lista }: { lista: Lancamento[] }) {
   const [excluindo, setExcluindo] = useState<string | null>(null)
   const visiveis = todos ? lista : lista.slice(0, VISIVEIS)
 
-  // Quem lançou exclui o seu; administradores excluem qualquer um (as regras do banco conferem o mesmo).
+  // Quem lançou corrige e exclui o seu; administradores, qualquer um (as regras do banco conferem o mesmo).
   const podeExcluir = (l: Lancamento) => acesso?.papel === 'admin' || l.criadoPor === usuario?.uid
 
   return (
@@ -143,10 +198,22 @@ function ListaLancamentos({ lista }: { lista: Lancamento[] }) {
               </div>
             )}
             <div className="linha">
-              <div className="cresce">
-                <div className="linha-titulo">{l.descricao || l.categoria}</div>
-                <div className="linha-sub">{[l.descricao ? l.categoria : '', l.pagamento, l.criadoPorNome].filter(Boolean).join(' · ')}</div>
-              </div>
+              {/* Tocar no lançamento abre a correção (para quem pode mexer nele). */}
+              {(() => {
+                const texto = (
+                  <>
+                    <div className="linha-titulo">{l.descricao || l.categoria}</div>
+                    <div className="linha-sub">{[l.descricao ? l.categoria : '', l.pagamento, l.criadoPorNome].filter(Boolean).join(' · ')}</div>
+                  </>
+                )
+                return podeExcluir(l) ? (
+                  <Link to={`/editar/${l.id}`} className="cresce linha-link" aria-label={`Corrigir ${l.descricao || l.categoria}`}>
+                    {texto}
+                  </Link>
+                ) : (
+                  <div className="cresce">{texto}</div>
+                )
+              })()}
               <div className={`linha-valor num ${l.tipo === 'receita' ? 'entra' : ''}`}>
                 {l.tipo === 'receita' ? '+ ' : ''}
                 {formatarDinheiro(l.centavos)}

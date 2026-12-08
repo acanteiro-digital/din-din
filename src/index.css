@@ -105,7 +105,8 @@ a {
   min-height: 100dvh;
 }
 .conteudo {
-  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  /* Espaço para a barra de abas e o botão flutuante não cobrirem o último lançamento. */
+  padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px));
 }
 .lateral .marca,
 .lateral-lancar,
@@ -840,4 +841,81 @@ a {
   padding: 10px 14px;
   border-radius: 12px;
   font-weight: 500;
+}
+
+/* ---------- Para onde foi ---------- */
+.coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.abas {
+  display: flex;
+  padding: 2px;
+  background: var(--track);
+  border-radius: 10px;
+}
+.abas button {
+  flex: 1;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.abas button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+.barra-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0;
+}
+.barra-grupo-linha {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.barra-grupo-nome {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.barra-grupo-pct {
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 34px;
+  text-align: right;
+}
+.barra-grupo-valor {
+  font-weight: 600;
+  min-width: 92px;
+  text-align: right;
+}
+.trilho {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--track);
+  overflow: hidden;
+}
+.trilho span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--bar);
+}
+.trilho span.quente {
+  background: var(--out);
+}
+.linha-link {
+  display: block;
+  border-radius: 8px;
+}
+.linha-link:hover .linha-titulo {
+  color: var(--accent);
 }
