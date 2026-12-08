@@ -84,9 +84,9 @@ npm run emuladores   # Auth e Firestore locais (precisa de Java); use VITE_USAR_
 
 ## Roteiro (uma etapa por branch / pull request)
 
-1. [ ] Base: Vite + React + TS, CI e Hosting, login Google, controle de acesso por e-mail (tela Pessoas), layout de computador e de celular
-2. [ ] Lançamentos: despesa e receita com valor, categoria, forma de pagamento, descrição, data e quem lançou
-3. [ ] Início do mês: total, saldo, "para onde foi" por categoria, pagamento e pessoa, lista de lançamentos
+1. [x] Base: Vite + React + TS, CI e Hosting, login Google, controle de acesso por e-mail (tela Pessoas), layout de computador e de celular
+2. [x] Lançamentos: despesa e receita com valor, categoria, forma de pagamento, descrição, data e quem lançou; totais do mês e lista com excluir no Início
+3. [ ] Início do mês: "para onde foi" por categoria, pagamento e pessoa; corrigir um lançamento
 4. [ ] Orçamento por categoria
 5. [ ] Fixos e parcelas do cartão
 6. [ ] Instalar no celular (PWA) e offline
@@ -96,4 +96,6 @@ npm run emuladores   # Auth e Firestore locais (precisa de Java); use VITE_USAR_
 
 ```
 acessos/{email}     papel ('admin' | 'membro'), nome?, dono?, liberadoPor, liberadoEm
+lancamentos/{id}    tipo ('despesa' | 'receita'), centavos (inteiro), categoria, pagamento, descricao,
+                    data ('2026-12-07'), mes ('2026-12'), criadoPor (uid), criadoPorNome, criadoEm
 ```
