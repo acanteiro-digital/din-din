@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../auth/contexto'
-import { criarLancamento } from '../dados/lancamentos'
+import { atualizarLancamento, buscarLancamento, criarLancamento } from '../dados/lancamentos'
 import { CATEGORIAS, PAGAMENTOS } from '../lib/categorias'
 import { hojeISO } from '../lib/datas'
 import { formatarDinheiro, lerValor } from '../lib/dinheiro'
@@ -26,6 +26,30 @@ export function NovoLancamento() {
   const [data, setData] = useState(() => hojeISO())
   const [erro, setErro] = useState<string | null>(null)
 
+  // Em /editar/:id a mesma tela corrige um lançamento: carrega os dados e preenche o formulário.
+  const { id } = useParams()
+  const [carregando, setCarregando] = useState(Boolean(id))
+  useEffect(() => {
+    if (!id) return
+    let ativo = true
+    buscarLancamento(id)
+      .then((l) => {
+        if (!ativo) return
+        if (!l) return navegar('/', { replace: true })
+        setTipo(l.tipo)
+        setValor((l.centavos / 100).toFixed(2).replace('.', ','))
+        setCategoria(l.categoria)
+        setPagamento(l.pagamento)
+        setDescricao(l.descricao)
+        setData(l.data)
+        setCarregando(false)
+      })
+      .catch(() => ativo && setErro('Não foi possível abrir o lançamento.'))
+    return () => {
+      ativo = false
+    }
+  }, [id, navegar])
+
   function trocarTipo(novo: TipoLancamento) {
     setTipo(novo)
     if (!CATEGORIAS[novo].includes(categoria)) setCategoria('')
@@ -42,10 +66,25 @@ export function NovoLancamento() {
     else if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) msg = 'Escolha a data.'
     if (msg || !usuario) return setErro(msg)
 
-    criarLancamento({ tipo, centavos, categoria, pagamento, descricao: descricao.trim().slice(0, 120), data }, usuario)
-    localStorage.setItem(chavePagamento(tipo), pagamento)
-    const aviso = `${tipo === 'despesa' ? 'Gasto lançado' : 'Receita lançada'}: ${formatarDinheiro(centavos)} em ${categoria}`
+    const dados = { tipo, centavos, categoria, pagamento, descricao: descricao.trim().slice(0, 120), data }
+    if (id) {
+      atualizarLancamento(id, dados)
+    } else {
+      criarLancamento(dados, usuario)
+      localStorage.setItem(chavePagamento(tipo), pagamento)
+    }
+    const aviso = id
+      ? `Lançamento corrigido: ${formatarDinheiro(centavos)} em ${categoria}`
+      : `${tipo === 'despesa' ? 'Gasto lançado' : 'Receita lançada'}: ${formatarDinheiro(centavos)} em ${categoria}`
     navegar(`/?mes=${data.slice(0, 7)}`, { state: { aviso } })
+  }
+
+  if (carregando) {
+    return (
+      <main className="pagina folha centro" aria-busy="true">
+        {erro ? <p className="erro">{erro}</p> : <p className="apagado">Abrindo o lançamento…</p>}
+      </main>
+    )
   }
 
   return (
@@ -67,7 +106,7 @@ export function NovoLancamento() {
         <label htmlFor="valor">Valor</label>
         <div className="valor">
           <span>R$</span>
-          <input id="valor" type="text" inputMode="decimal" autoComplete="off" placeholder="0,00" value={valor} onChange={(e) => setValor(e.target.value)} autoFocus />
+          <input id="valor" type="text" inputMode="decimal" autoComplete="off" placeholder="0,00" value={valor} onChange={(e) => setValor(e.target.value)} autoFocus={!id} />
         </div>
       </div>
 
@@ -91,7 +130,7 @@ export function NovoLancamento() {
       )}
       <div className="cresce" />
       <button type="submit" className="botao">
-        {tipo === 'despesa' ? 'Lançar gasto' : 'Lançar receita'}
+        {id ? 'Salvar correção' : tipo === 'despesa' ? 'Lançar gasto' : 'Lançar receita'}
       </button>
     </form>
   )

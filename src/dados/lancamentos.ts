@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, onSnapshot, query, serverTimestamp, where } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, query, serverTimestamp, updateDoc, where } from 'firebase/firestore'
 import type { User } from 'firebase/auth'
 import { db } from '../firebase'
 import type { Lancamento, NovoLancamento } from '../tipos'
@@ -37,4 +37,17 @@ export function criarLancamento(novo: NovoLancamento, usuario: User): void {
 export async function excluirLancamento(id: string): Promise<void> {
   if (!db) return
   await deleteDoc(doc(db, 'lancamentos', id))
+}
+
+/** Busca um lançamento para corrigir (usa o cache se estiver sem sinal). */
+export async function buscarLancamento(id: string): Promise<Lancamento | null> {
+  if (!db) return null
+  const snap = await getDoc(doc(db, 'lancamentos', id))
+  return snap.exists() ? ({ id: snap.id, ...snap.data() } as Lancamento) : null
+}
+
+/** Corrige os dados do lançamento. Quem lançou e quando continuam os mesmos. */
+export function atualizarLancamento(id: string, dados: NovoLancamento): void {
+  if (!db) return
+  void updateDoc(doc(db, 'lancamentos', id), { ...dados, mes: dados.data.slice(0, 7) }).catch((e) => console.error('Correção recusada pelo servidor', e))
 }

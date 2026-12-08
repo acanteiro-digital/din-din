@@ -30,6 +30,7 @@ function App() {
         <Route path="pessoas" element={<Pessoas />} />
       </Route>
       <Route path="novo" element={<NovoLancamento />} />
+      <Route path="editar/:id" element={<NovoLancamento key="editar" />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
