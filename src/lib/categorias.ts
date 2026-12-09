@@ -2,7 +2,7 @@ import type { TipoLancamento } from '../tipos'
 
 // Listas do protótipo. Mudar aqui muda o app inteiro.
 export const CATEGORIAS: Record<TipoLancamento, string[]> = {
-  despesa: ['Moradia', 'Mercado', 'Delivery', 'Transporte e carro', 'Farmácia e saúde', 'Educação', 'Assinaturas', 'Telefonia', 'Lazer', 'Roupas e beleza', 'Dívidas e parcelas', 'Impostos e taxas', 'Família', 'Outros'],
+  despesa: ['Moradia', 'Mercado', 'Almoço', 'Delivery', 'Transporte e carro', 'Farmácia e saúde', 'Educação', 'Assinaturas', 'Telefonia', 'Lazer', 'Roupas e beleza', 'Dívidas e parcelas', 'Impostos e taxas', 'Família', 'Outros'],
   receita: ['Salário', 'Renda da casa', 'Extra', 'Reembolso', 'Outros'],
 }
 
